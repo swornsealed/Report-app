@@ -1,0 +1,15 @@
+/* the online banner and the start-up card (shell.js) */
+#ol-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  justify-content: space-between; padding: 8px 16px; background: #E5F2F0; color: #01485C; font: 13px/1.4 -apple-system, "Segoe UI", Arial, sans-serif;
+  border-bottom: 1px solid #b9dcd6; }
+#ol-veil { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(242, 242, 247, .96); }
+#ol-veil.hidden, .ol-btn.hidden, .ol-link.hidden { display: none; }
+.ol-card { max-width: 560px; background: #fff; color: #17272E; border-radius: 16px; padding: 28px 32px;
+  box-shadow: 0 10px 34px rgba(1, 38, 50, .25); font: 15px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; }
+.ol-card h2 { margin: 0 0 10px; color: #01485C; font-size: 21px; }
+.ol-small { color: #5b6b70; font-size: 13px; }
+#ol-veil-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.ol-btn { font: inherit; padding: 8px 16px; border-radius: 10px; border: 1px solid #01485C; background: #01485C; color: #fff; cursor: pointer; }
+.ol-btn + .ol-btn { background: #fff; color: #01485C; }
+.ol-link { font: inherit; background: none; border: none; color: #01485C; text-decoration: underline; cursor: pointer; padding: 0; }

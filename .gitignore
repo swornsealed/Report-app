@@ -56,3 +56,9 @@ PQ_Portable/ABL_Reports_*/
 
 # raw demo recording (cut into run.mp4)
 Landing_page/assets/run/raw.webm
+
+# the browser build: downloads and output
+!/browser/
+browser/.cache/
+browser/dist/
+!/devtools/
