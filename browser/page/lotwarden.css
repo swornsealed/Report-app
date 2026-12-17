@@ -11,7 +11,7 @@
 }
 body { background: var(--bg); }
 
-/* header: the LotWarden lockup, the product, and a small "Prepared for" wordmark */
+/* header: the LotWarden and EQAWarden lockups, the product, and a small "Hosted for" wordmark */
 .lw-bar { width: 100%; background: #FFFFFF; border-bottom: 1px solid var(--border); display: flex; align-items: center;
   justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding: 12px 24px; margin-bottom: 28px; }
 .lw-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -19,11 +19,17 @@ body { background: var(--bg); }
 .lw-tag { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; color: var(--text2);
   border-left: 1px solid var(--border); padding-left: 14px; line-height: 1.25; }
 .lw-tag small { font-size: 12px; font-weight: 400; color: var(--text3); }
-.lw-for { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text3); }
+.lw-sep { width: 1px; align-self: stretch; background: var(--border); }
+.lw-for { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; color: var(--text3); }
+.lw-for-mark { display: flex; align-items: center; gap: 8px; }
+.lw-own { font-size: 11px; }
 .lw-pq { display: block; height: 14px; width: auto; }
 @media (max-width: 640px) {
   .lw-bar { padding: 10px 16px; margin-bottom: 20px; }
-  .lw-lockup { height: 28px; }
+  .lw-brand { flex-wrap: wrap; gap: 8px 10px; }
+  .lw-lockup { height: 24px; }
+  .lw-tag { flex-basis: 100%; border-left: none; padding-left: 0; }
+  .lw-for { align-items: flex-start; }
   .lw-pq { height: 12px; }
 }
 

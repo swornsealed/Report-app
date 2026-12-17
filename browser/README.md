@@ -35,7 +35,7 @@ folder access the reports download as one zip and the history lasts only until t
 | `page/shell.js` | the page's calls to its routes, the folder, the renamed inline attributes |
 | `page/worker.js` | Pyodide, in a background worker |
 | `page/shell.css` | the folder banner and start-up card |
-| `page/lotwarden.css`, `page/lotwarden-lockup.svg` | the web edition's look: the build (`web_edition()`) puts a LotWarden header and footer in place of the PC program's letterhead, with Pathology Queensland as a small "Prepared for" wordmark. The PC program keeps its own look. |
+| `page/lotwarden.css`, `page/lotwarden-lockup.svg`, `page/eqawarden-lockup.svg` | the web edition's look: the build (`web_edition()`) puts a LotWarden and EQAWarden header and footer in place of the PC program's letterhead, with Pathology Queensland as a small "Hosted for" wordmark, the line that its data and reports remain its property, and the line that it is not affiliated with LotWarden or EQAWarden. The PC program keeps its own look. |
 | `../devtools/build_browser.py` | builds `browser/dist/`; every download is pinned by SHA-256 |
 | `../devtools/check_browser.py` | runs two fictional months as a PC does and in Chromium, and compares |
 | `../devtools/make_test_export.py` | writes the fictional exports (every name in them starts TEST) |

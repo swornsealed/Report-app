@@ -15,7 +15,7 @@ inline code; browser/page/shell.js applies them. Everything else is in browser/:
   page/worker.js       Pyodide, in a background worker
   page/shell.css       the folder banner and start-up card
   page/lotwarden.css   the web edition's look (see web_edition())
-  page/lotwarden-lockup.svg
+  page/lotwarden-lockup.svg, page/eqawarden-lockup.svg
 
 What goes in dist/: index.html, istat.css, istat.js, shell.*, worker.js, istat-app.zip (the
 app and bridge.py), pyodide/ (Pyodide and pandas, matplotlib, numpy, cryptography, lxml),
@@ -65,7 +65,7 @@ WHEELS = {          # pure-Python wheels, as PyPI publishes them (the same pins 
     "python_docx-1.2.0-py3-none-any.whl": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7",
 }
 APP_FILES = ("app.py", "netguard.py", "template.docx", "istat_error_codes.json", "templates/index.html")
-PAGE_FILES = ("shell.js", "shell.css", "worker.js", "lotwarden.css", "lotwarden-lockup.svg")
+PAGE_FILES = ("shell.js", "shell.css", "worker.js", "lotwarden.css", "lotwarden-lockup.svg", "eqawarden-lockup.svg")
 CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; "
        "style-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; "
        "frame-ancestors 'none'")
@@ -109,13 +109,16 @@ def _put(rel: str, data: bytes) -> None:
 
 
 LW_ENTITY = "LotWarden, a business name of Palladium Labs Pty Ltd (ABN&nbsp;18&nbsp;704&nbsp;792&nbsp;656)"
+PQ_OWNS = "All data and reports remain the property of Pathology Queensland."
+PQ_APART = "Pathology Queensland is not affiliated with LotWarden or EQAWarden."
 
 
 def web_edition(html: str) -> str:
     """The hosted web edition's own header and footer in place of the PC program's
     letterhead. The PC program (iSTAT_App) is Pathology Queensland's and keeps its look; the
-    web edition is hosted by LotWarden for Pathology Queensland and says so. Pathology
-    Queensland appears only as a small "Prepared for" wordmark, taken from the PC page. The
+    web edition is hosted by LotWarden for Pathology Queensland and says so: the LotWarden
+    and EQAWarden lockups lead the header, and Pathology Queensland appears only as a small
+    "Hosted for" wordmark (taken from the PC page), with the lines PQ_OWNS and PQ_APART. The
     Queensland Government arms and the Queensland Health logo are left out of the web edition."""
     def once(pattern, repl, text, what):
         out, n = re.subn(pattern, lambda m: repl(m) if callable(repl) else repl, text, flags=re.S)
@@ -130,16 +133,18 @@ def web_edition(html: str) -> str:
     html = once(r"<!-- Pathology Queensland letterhead -->.*?<div class=\"brand-strip\"></div>",
                 '<header class="lw-bar">\n'
                 '  <div class="lw-brand"><img class="lw-lockup" src="lotwarden-lockup.svg" alt="LotWarden">'
+                '<span class="lw-sep"></span><img class="lw-lockup" src="eqawarden-lockup.svg" alt="EQAWarden">'
                 '<span class="lw-tag">i-STAT operator reports<small>Web edition</small></span></div>\n'
-                f'  <div class="lw-for"><span>Prepared for</span><img class="lw-pq" src="{wordmark.group(1)}" '
-                'alt="Pathology Queensland"></div>\n</header>', html, "the letterhead")
+                f'  <div class="lw-for"><div class="lw-for-mark"><span>Hosted for</span><img class="lw-pq" src="{wordmark.group(1)}" '
+                f'alt="Pathology Queensland"></div><div class="lw-own">{PQ_OWNS[:-1]}</div></div>\n</header>', html, "the letterhead")
     html = once(r'<div class="header">\s*<h1>.*?</h1>\s*<p>.*?</p>\s*</div>',
                 '<div class="header">\n    <h1>i-STAT operator reports</h1>\n'
                 '    <p>Point of care testing <span class="dot">&middot;</span> operators, cartridges and simulators</p>\n  </div>',
                 html, "the page heading")
     html = once(r'<div class="footer">\s*<div class="footer-crest">.*?</div>(?:\s*<div class="footer-text"[^>]*>.*?</div>){3}\s*</div>',
                 '<div class="footer lw-footer">\n'
-                f'    <div class="footer-text">Web edition hosted by {LW_ENTITY}, for Pathology Queensland.</div>\n'
+                f'    <div class="footer-text">Web edition hosted by {LW_ENTITY}, for Pathology Queensland. {PQ_OWNS}</div>\n'
+                f'    <div class="footer-text">{PQ_APART}</div>\n'
                 '    <div class="footer-text">Exports are read and reports made in this page, on this computer. Nothing is sent anywhere.</div>\n'
                 '    <div class="footer-text">i-STAT is a trademark of Abbott. This tool is not made, endorsed or supported by Abbott.</div>\n'
                 '  </div>', html, "the footer")
