@@ -28,6 +28,7 @@ let progress = null, running = false, finished = null;
 worker.onmessage = (ev) => {
   const m = ev.data;
   if (m.op === "progress") { progress = JSON.parse(m.progress); return; }
+  if (m.op === "stage") { const e = document.getElementById("ol-veil-stage"); if (e) e.textContent = m.text; return; }
   const w = waiting.get(m.id);
   if (!w) return;
   waiting.delete(m.id);
@@ -49,12 +50,29 @@ bar.innerHTML = `<span id="ol-msg">Starting the report generator in this page...
 const veil = document.createElement("div");
 veil.id = "ol-veil";
 veil.innerHTML = `<div class="ol-card"><h2>i-STAT Report Generator</h2>
-  <p id="ol-veil-msg">Starting the report generator in this page. This takes a few seconds the first time.</p>
+  <div id="ol-busy" class="ol-busy" role="status" aria-live="polite"><span class="ol-spin" aria-hidden="true"></span>
+    <span><span id="ol-veil-stage">Starting</span> <span id="ol-clock" class="ol-clock"></span></span></div>
+  <p id="ol-veil-msg">Starting the report generator in this page. The first time takes longer, while the browser keeps its parts.</p>
   <p class="ol-small">The export you choose is read on this computer, in this page. Nothing is sent anywhere.</p>
   <div id="ol-veil-acts"></div></div>`;
 document.addEventListener("DOMContentLoaded", () => { document.body.prepend(bar); document.body.append(veil); });
 const say = (t) => { const e = document.getElementById("ol-msg"); if (e) e.textContent = t; };
+// the spinner and the seconds count show the page is working; they stop while it waits for a person
+let clockFrom = Date.now(), clockTimer = null;
+function busy(on) {
+  const b = document.getElementById("ol-busy");
+  if (!b) return;
+  b.classList.toggle("hidden", !on);
+  clearInterval(clockTimer);
+  if (on) {
+    const tick = () => { document.getElementById("ol-clock").textContent = `${Math.round((Date.now() - clockFrom) / 1000)} s`; };
+    tick();
+    clockTimer = setInterval(tick, 1000);
+  }
+}
+document.addEventListener("DOMContentLoaded", () => busy(true));
 const veilSay = (t, buttons) => {
+  busy(!(buttons && buttons.length));
   document.getElementById("ol-veil-msg").textContent = t;
   const acts = document.getElementById("ol-veil-acts");
   acts.innerHTML = "";
@@ -119,6 +137,8 @@ async function saveState() {
   for (const [name, b64] of Object.entries(changed)) await writeFile(STATE_DIR + "/" + name, b64);
 }
 async function useFolder(h) {
+  const st = document.getElementById("ol-veil-stage");
+  if (st && h) { st.textContent = `Reading ${h.name}`; veilSay("Reading the history in the folder you chose.", []); }
   folder = h;
   if (h) await remember(h);
   const n = await ask("put_state", {files: await readState()});
@@ -285,4 +305,4 @@ ready = (async () => {
   veil.classList.add("hidden");
   document.getElementById("ol-change").addEventListener("click", pickFolder);
 })();
-ready.catch((e) => veilSay("The report generator could not start: " + e.message));
+ready.catch((e) => { veilSay("The report generator could not start: " + e.message); busy(false); });

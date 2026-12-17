@@ -13,3 +13,12 @@
 .ol-btn { font: inherit; padding: 8px 16px; border-radius: 10px; border: 1px solid #01485C; background: #01485C; color: #fff; cursor: pointer; }
 .ol-btn + .ol-btn { background: #fff; color: #01485C; }
 .ol-link { font: inherit; background: none; border: none; color: #01485C; text-decoration: underline; cursor: pointer; padding: 0; }
+
+/* the spinner and seconds count on the start-up card (shell.js busy) */
+.ol-busy { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; color: #01485C; font-weight: 600; }
+.ol-busy.hidden { display: none; }
+.ol-spin { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #CFE3DF; border-top-color: #01485C;
+  animation: ol-spin .9s linear infinite; }
+.ol-clock { color: #5b6b70; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; margin-left: 4px; }
+@keyframes ol-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ol-spin { animation-duration: 2.4s; } }
