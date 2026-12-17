@@ -49,7 +49,7 @@ bar.innerHTML = `<span id="ol-msg">Starting the report generator in this page...
   <span id="ol-acts"><button id="ol-change" class="ol-link hidden">Change folder</button></span>`;
 const veil = document.createElement("div");
 veil.id = "ol-veil";
-veil.innerHTML = `<div class="ol-card"><h2>i-STAT Report Generator</h2>
+veil.innerHTML = `<div class="ol-card"><h2>i-STAT operator reports</h2>
   <div id="ol-busy" class="ol-busy" role="status" aria-live="polite"><span class="ol-spin" aria-hidden="true"></span>
     <span><span id="ol-veil-stage">Starting</span> <span id="ol-clock" class="ol-clock"></span></span></div>
   <p id="ol-veil-msg">Starting the report generator in this page. The first time takes longer, while the browser keeps its parts.</p>

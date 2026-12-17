@@ -1,0 +1,51 @@
+/* The web edition's look, loaded after the PC page's own style (istat.css): the colours,
+   type and plain cards of LotWarden and EQAWarden in the browser, and the LotWarden header
+   and footer that devtools/build_browser.py web_edition() puts in place of the letterhead. */
+:root {
+  --blue: #1D4ED8; --blue-dark: #1E3A8A; --blue-light: #EAF0FD;
+  --teal: #1D4ED8; --aqua: #5F6B7A; --green: #1F7A4D; --red: #B42318; --orange: #C2560C;
+  --bg: #EEF1F5; --card: #FFFFFF; --text: #131822; --text2: #2F3640; --text3: #5F6B7A; --border: #D6DBE2;
+  --shadow: 0 1px 2px rgba(15, 20, 32, .06);
+  --radius: 6px; --radius-sm: 4px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+body { background: var(--bg); }
+
+/* header: the LotWarden lockup, the product, and a small "Prepared for" wordmark */
+.lw-bar { width: 100%; background: #FFFFFF; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding: 12px 24px; margin-bottom: 28px; }
+.lw-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.lw-lockup { display: block; height: 36px; width: auto; }
+.lw-tag { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; color: var(--text2);
+  border-left: 1px solid var(--border); padding-left: 14px; line-height: 1.25; }
+.lw-tag small { font-size: 12px; font-weight: 400; color: var(--text3); }
+.lw-for { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text3); }
+.lw-pq { display: block; height: 14px; width: auto; }
+@media (max-width: 640px) {
+  .lw-bar { padding: 10px 16px; margin-bottom: 20px; }
+  .lw-lockup { height: 28px; }
+  .lw-pq { height: 12px; }
+}
+
+/* page heading on the light background */
+.header h1 { color: var(--text); text-shadow: none; font-size: 26px; letter-spacing: -0.3px; }
+.header p { color: var(--text3); font-weight: 400; letter-spacing: 0; }
+.header p .dot { color: #9AA1AB; }
+
+/* plain cards and buttons */
+.card { border: 1px solid var(--border); box-shadow: var(--shadow); }
+.btn-primary, .btn-open, .lock-btn, .result-tick { box-shadow: none; }
+.btn-primary:hover, .btn-open:hover { box-shadow: none; transform: none; }
+.drop-zone { background: #F7F8FA; }
+.drop-zone.has-file .drop-icon { background: #E6F4EC; }
+.hhs-header { background: #F7F8FA; }
+.progress-bar { background: var(--blue); }
+
+/* footer */
+.lw-footer { gap: 6px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.lw-footer .footer-text { color: var(--text3); }
+
+/* history lock screen */
+#lock-overlay { background: var(--bg); }
+.lock-card { border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15, 20, 32, .12); }
+.lock-title { color: var(--text); }

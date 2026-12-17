@@ -14,6 +14,8 @@ inline code; browser/page/shell.js applies them. Everything else is in browser/:
   page/shell.js        the page's calls to its routes, the folder, the renamed attributes
   page/worker.js       Pyodide, in a background worker
   page/shell.css       the folder banner and start-up card
+  page/lotwarden.css   the web edition's look (see web_edition())
+  page/lotwarden-lockup.svg
 
 What goes in dist/: index.html, istat.css, istat.js, shell.*, worker.js, istat-app.zip (the
 app and bridge.py), pyodide/ (Pyodide and pandas, matplotlib, numpy, cryptography, lxml),
@@ -63,7 +65,7 @@ WHEELS = {          # pure-Python wheels, as PyPI publishes them (the same pins 
     "python_docx-1.2.0-py3-none-any.whl": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7",
 }
 APP_FILES = ("app.py", "netguard.py", "template.docx", "istat_error_codes.json", "templates/index.html")
-PAGE_FILES = ("shell.js", "shell.css", "worker.js")
+PAGE_FILES = ("shell.js", "shell.css", "worker.js", "lotwarden.css", "lotwarden-lockup.svg")
 CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; "
        "style-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; "
        "frame-ancestors 'none'")
@@ -106,6 +108,44 @@ def _put(rel: str, data: bytes) -> None:
         fh.write(data)
 
 
+LW_ENTITY = "LotWarden, a business name of Palladium Labs Pty Ltd (ABN&nbsp;18&nbsp;704&nbsp;792&nbsp;656)"
+
+
+def web_edition(html: str) -> str:
+    """The hosted web edition's own header and footer in place of the PC program's
+    letterhead. The PC program (iSTAT_App) is Pathology Queensland's and keeps its look; the
+    web edition is hosted by LotWarden for Pathology Queensland and says so. Pathology
+    Queensland appears only as a small "Prepared for" wordmark, taken from the PC page. The
+    Queensland Government arms and the Queensland Health logo are left out of the web edition."""
+    def once(pattern, repl, text, what):
+        out, n = re.subn(pattern, lambda m: repl(m) if callable(repl) else repl, text, flags=re.S)
+        if n != 1:
+            sys.exit(f"templates/index.html: {what} found {n} times, not once: look at web_edition() again.")
+        return out
+
+    wordmark = re.search(r'<img class="brand-wordmark" src="(data:image/png;base64,[^"]+)"', html)
+    if not wordmark:
+        sys.exit("templates/index.html: the pathology queensland wordmark is gone: look at web_edition() again.")
+    html = once(r"<title>.*?</title>", "<title>i-STAT operator reports | LotWarden</title>", html, "the title")
+    html = once(r"<!-- Pathology Queensland letterhead -->.*?<div class=\"brand-strip\"></div>",
+                '<header class="lw-bar">\n'
+                '  <div class="lw-brand"><img class="lw-lockup" src="lotwarden-lockup.svg" alt="LotWarden">'
+                '<span class="lw-tag">i-STAT operator reports<small>Web edition</small></span></div>\n'
+                f'  <div class="lw-for"><span>Prepared for</span><img class="lw-pq" src="{wordmark.group(1)}" '
+                'alt="Pathology Queensland"></div>\n</header>', html, "the letterhead")
+    html = once(r'<div class="header">\s*<h1>.*?</h1>\s*<p>.*?</p>\s*</div>',
+                '<div class="header">\n    <h1>i-STAT operator reports</h1>\n'
+                '    <p>Point of care testing <span class="dot">&middot;</span> operators, cartridges and simulators</p>\n  </div>',
+                html, "the page heading")
+    html = once(r'<div class="footer">\s*<div class="footer-crest">.*?</div>(?:\s*<div class="footer-text"[^>]*>.*?</div>){3}\s*</div>',
+                '<div class="footer lw-footer">\n'
+                f'    <div class="footer-text">Web edition hosted by {LW_ENTITY}, for Pathology Queensland.</div>\n'
+                '    <div class="footer-text">Exports are read and reports made in this page, on this computer. Nothing is sent anywhere.</div>\n'
+                '    <div class="footer-text">i-STAT is a trademark of Abbott. This tool is not made, endorsed or supported by Abbott.</div>\n'
+                '  </div>', html, "the footer")
+    return html
+
+
 def page(html: str) -> tuple[str, str, str]:
     """The app's page with its style and script moved out and its inline attributes renamed:
     (index.html, istat.css, istat.js)."""
@@ -118,7 +158,7 @@ def page(html: str) -> tuple[str, str, str]:
         text = re.sub(r'(?<=[\s"\'`])on([a-z]+)="', r'data-on\1="', text)
         return re.sub(r'(?<=[\s"\'`])style="', 'data-css="', text)
 
-    head = ('<link rel="icon" href="data:,">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="istat.css">\n'
+    head = ('<link rel="icon" href="data:,">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="istat.css">\n<link rel="stylesheet" href="lotwarden.css">\n'
             '<script src="shell.js" defer></script>\n<script src="istat.js" defer></script>')
     out = html[:css.start()] + head + html[css.end():js.start()] + html[js.end():]
     out = rename(out)
@@ -151,7 +191,7 @@ def build() -> dict:
         _put(f"wheels/{wheel}", _fetch(url, f"wheels/{wheel}", want))
 
     with open(os.path.join(APP_DIR, "templates", "index.html"), encoding="utf-8") as fh:
-        html, css, js = page(fh.read())
+        html, css, js = page(web_edition(fh.read()))
     _put("index.html", html.encode("utf-8"))
     _put("istat.css", css.encode("utf-8"))
     _put("istat.js", js.encode("utf-8"))
